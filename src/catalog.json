@@ -1,0 +1,2947 @@
+{
+  "version": "3.0.0",
+  "toolCount": 113,
+  "tools": [
+    {
+      "name": "cosmicflow_create_project_promotion",
+      "domain": "knowledge",
+      "description": "仅当用户明确要求为已关联的项目直接创作推广作品时执行。会使用当前通用模型，按项目历史去重，生成待审核的成片、图文包、商品包或评论草稿。不会对外发布。只讨论创意时不要调用。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "social_video",
+              "image_text",
+              "ecommerce_product",
+              "comments"
+            ]
+          },
+          "episode": {
+            "type": "object",
+            "description": "只有用户明确要求用已审片接着拍新视频时传入。list_project_episodes 返回 id、version 和剩余问题。每个问题做一条，数量与 count 一致。",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "version",
+              "topics"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string"
+              },
+              "topics": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "start",
+                    "change",
+                    "compare",
+                    "limit"
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 4,
+                "uniqueItems": true
+              }
+            }
+          },
+          "sourceVideoId": {
+            "type": "string",
+            "description": "仅当用户指定一条本项目已审成片做配套图文时使用。只支持 image_text，单份，不报价，默认实操手册。"
+          },
+          "skuCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "只在电商产品包需要多款时传入选定的项目编码。不可同时传 skuCode。"
+          },
+          "treatment": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "drama",
+              "novel"
+            ],
+            "description": "项目视频拍法。drama 做情境短剧，novel 仅用于已提供原文的单条非营销改编。"
+          },
+          "excerpt": {
+            "type": "string",
+            "maxLength": 6000,
+            "description": "仅在明确要求小说改编时，逐字传入本次所提供的授权原文，不能自行补写。"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "skuCode": {
+            "type": "string",
+            "description": "主推本项目的确切 SKU 编码。商品包只打包指定规格，不能猜编号。"
+          },
+          "templateId": {
+            "type": "string",
+            "description": "可选图文、商品模板 ID，先用 list_content_templates 检查。视频选模板请使用 liuliangshen_produce_video。"
+          },
+          "narration": {
+            "type": "boolean",
+            "description": "只在用户要求动画旁白时启用，按所选配音模型计费。"
+          },
+          "speechModel": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "grok-tts",
+              "doubao-seed-tts-2.0",
+              "doubao-seed-tts-3.0"
+            ],
+            "description": "默认 auto，按登录站点选择豆包或 Grok。用户指定时遵照选择，若该站点不支持请说明。"
+          },
+          "voiceId": {
+            "type": "string",
+            "enum": [
+              "joey_female",
+              "vv_fresh_female",
+              "sisi_crisp_female",
+              "pro_male_narrator",
+              "calm_doc_male",
+              "ruya_gentle_male",
+              "sunny_young_male",
+              "eve",
+              "ara",
+              "aurora",
+              "luna",
+              "leo",
+              "rex",
+              "sal",
+              "atlas",
+              "multi_female_tuanzi_v3_uranus_bigtts",
+              "multi_female_zhixingnv_v3_uranus_bigtts",
+              "multi_female_wenrouxiaoya_v3_uranus_bigtts",
+              "multi_female_qiaopinv_v3_uranus_bigtts",
+              "multi_male_m191_v3_uranus_bigtts",
+              "multi_male_taocheng_v3_uranus_bigtts",
+              "multi_male_shenyeboke_v3_uranus_bigtts",
+              "multi_male_yangguangqingnian_v3_uranus_bigtts"
+            ],
+            "description": "仅在用户指定动画旁白音色时填写，须为所选模型的原生音色 ID。默认使用模型首选音色。通用音色 joey_female 小禾女声（小何 2.0） 温暖叙事、vv_fresh_female VV 女声 灵动清新、sisi_crisp_female 思思女声 爽快科普、pro_male_narrator 硬核男声 评测讲解、calm_doc_male 纪录片男声 深沉叙事、ruya_gentle_male 逸辰男声 温润稳重、sunny_young_male 阳光男声 活力种草。Grok 专用 eve 自然女声、ara 温暖女声、aurora 表现力女声、luna 柔美女声、leo 醇厚男声、rex 沉稳男声、sal 叙事男声、atlas 清晰男声。豆包 3.0 专用 multi_female_tuanzi_v3_uranus_bigtts 团子 · 女声、multi_female_zhixingnv_v3_uranus_bigtts 知性女声、multi_female_wenrouxiaoya_v3_uranus_bigtts 温柔小雅 · 女声、multi_female_qiaopinv_v3_uranus_bigtts 俏皮女声、multi_male_m191_v3_uranus_bigtts 云舟 · 男声、multi_male_taocheng_v3_uranus_bigtts 小天 · 男声、multi_male_shenyeboke_v3_uranus_bigtts 深夜播客 · 男声、multi_male_yangguangqingnian_v3_uranus_bigtts 阳光青年 · 男声。"
+          },
+          "speechChannel": {
+            "type": "string",
+            "enum": [
+              "default",
+              "voice_group"
+            ],
+            "description": "仅用户明确指定中国站豆包 2.0 语音分组时可用 voice_group。"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "portrait",
+              "landscape"
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "mode"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_list_project_episodes",
+      "domain": "knowledge",
+      "description": "仅读取本次 @ 的项目中可接拍的本机已审片、剩余切入点和版本。没有投放或观众表现数据，不执行创作。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_list_content_templates",
+      "domain": "studio",
+      "description": "查看可用于一键 AI 的电商、图文模板，含 3020、3030、杂志早报和当前工作区的自建写法。请用返回的准确 ID。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_find_video_methods",
+      "domain": "studio",
+      "description": "查找可用的创意和对应渲染方式、近期开源工具线索。候选仅含元数据，无法直接执行。不可把候选当成已安装模板。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "animation",
+              "sketch",
+              "writing",
+              "presenter"
+            ]
+          },
+          "refresh": {
+            "type": "boolean"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_list_video_templates",
+      "domain": "studio",
+      "description": "列出当前工坊模板 ID、画幅、是否支持串联（mixable）、所需资料及配乐。把多种手法合在同一条片时用 templateSequence。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_inspect_project_video",
+      "domain": "knowledge",
+      "description": "本机检查该项目一条成片的全部帧、音轨、声画时长、黑场与静帧。先用 list_edit_media 找 mediaId。仅列复核线索，不能核实内容、发音或代替审核。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          },
+          "mediaId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "mediaId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_list_edit_media",
+      "domain": "studio",
+      "description": "读取所选项目可剪辑素材、音轨和真实时长。用户勾选限定素材时仅列出所选内容，一页最多 24 条。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_compose_project_video",
+      "domain": "knowledge",
+      "description": "按顺序剪辑本项目图片、视频并可配乐，输出本机 1080p MP4 待审核。先用 list_edit_media 查询，引用其 fileName 或 mediaId。每段至少半秒，全片不超过 180 秒。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          },
+          "title": {
+            "type": "string"
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait"
+            ]
+          },
+          "clips": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 24,
+            "items": {
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "type": "string",
+                  "description": "项目文件名"
+                },
+                "mediaId": {
+                  "type": "string",
+                  "description": "素材库 ID，和文件名二选一"
+                },
+                "start": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "duration": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 180
+                }
+              },
+              "required": [
+                "duration"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "music": {
+            "type": "object",
+            "properties": {
+              "fileName": {
+                "type": "string",
+                "description": "项目文件名"
+              },
+              "mediaId": {
+                "type": "string",
+                "description": "素材库 ID，和文件名二选一"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "projectId",
+          "clips"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_inspect_product_listing",
+      "domain": "diagnostics",
+      "description": "电商商品管理页按唯一 SKU 定位。prefill_price 需原价与新价，仅预填单独保存的表单。prepare_unlist 定位下架按钮。用户确认并刷新后 verify 按新价或下架状态核验。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "locate",
+              "prefill_price",
+              "prepare_unlist",
+              "verify"
+            ]
+          },
+          "expectedPrice": {
+            "type": "number"
+          },
+          "newPrice": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "accountId",
+          "sku",
+          "action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_read_project",
+      "domain": "knowledge",
+      "description": "查看项目资料、价格、SKU 和附件列表。指定 fileName 可分段读取该项目中的表格、文档或项目推广.xmind 中的人群、选题和口播稿。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string",
+            "enum": [
+              "skuRows",
+              "details",
+              "knowledge",
+              "advantages",
+              "limitations",
+              "coreService",
+              "files"
+            ]
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_search_project_materials",
+      "domain": "knowledge",
+      "description": "按项目搜索公开素材或音乐，返回候选来源供选择。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          },
+          "query": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "materials",
+              "music"
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "query"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_download_project_material",
+      "domain": "knowledge",
+      "description": "万能下载器。仅当用户要求下载获准使用的公开来源时，将指定素材或音乐存入当前项目，核实实际文件。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          },
+          "url": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "materials",
+              "music"
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_transcribe_project_media",
+      "domain": "knowledge",
+      "description": "普通发布工具。将用户指定的当前项目音视频文件或素材库项目转写成文本，可能产生转写费用。请先确认用户要求转写。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "当前项目 ID，须与用户所选项目一致"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "mediaId": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cosmicflow_inspect_release",
+      "domain": "publishing",
+      "description": "仅核对当前账号已打开的官方管理页。传本机 jobId 与 accountId，查找唯一可见同名条目和平台编号，不能据此认定提交来源。不会打开、提交或重发。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "accountId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_get_release_receipt",
+      "domain": "publishing",
+      "description": "只读查询当前工作区已保留的本机投放记录。支持 jobId、assetId 或 query 组合检索，先找对账号，再用 inspect_release 核对同名线索。预填、点过提交和同名记录都不代表本次已发布，查不到不要重发。仅对同一账号和编号看 counts（核对时可见计数）及 previous（上次同项计数）。缺项未知，不得填零或推断咨询、销量。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "jobId": {
+            "type": "string"
+          },
+          "assetId": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 110,
+            "description": "标题、别名、平台或作品编号，空格分开。"
+          },
+          "problems": {
+            "type": "boolean",
+            "description": "只查中断、异常、待补全或同名记录未通过、已下架、私密的目标"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_list_reviewed_assets",
+      "domain": "publishing",
+      "description": "列出当前工作区审核通过的可投放视频、图文和商品。可按项目筛选，不返回文件路径。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_prepare_reviewed_batch",
+      "domain": "publishing",
+      "description": "先预览已审包与投放账号。willFill 为本次目标，skipped 不重传。查 history 与原稿，明确需要继续某个账号才用 resumeAfter 重新预览。确认后 20 分钟内用同一批 jobs 和一次性 ticket、confirmUpload=true 在对应平台上传预填。仅引用审核过的内容。每个账号一次只打开一份待确认草稿。最终提交和平台结果需在目标页面核对。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "assetId": {
+                  "type": "string"
+                },
+                "accountIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "resumeAfter": {
+                  "type": "array",
+                  "description": "仅在核对原页面且明确要继续该账号时，指定上次 jobId 和 accountId。如有同名记录，observedAt 必须取其 observation.at。不能因超时或查不到就重传。",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "jobId": {
+                        "type": "string"
+                      },
+                      "accountId": {
+                        "type": "string"
+                      },
+                      "observedAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "jobId",
+                      "accountId"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "assetId",
+                "accountIds"
+              ]
+            }
+          },
+          "confirmUpload": {
+            "type": "boolean"
+          },
+          "ticket": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobs"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_receive_review_packet",
+      "domain": "publishing",
+      "description": "仅导入当前账号收件目录已收到的工坊交接包。只接受文件内容的 SHA-256。导入后为待审核，不继承原账号的审核结果或投放目标。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "digest"
+        ],
+        "properties": {
+          "digest": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_liuliangshen_produce_video",
+      "domain": "studio",
+      "description": "按项目和指定动画模板直接调用 AI 助手的工坊视频工具。仅在用户明确要求生成且已授权模型费用时使用。基于项目资料编写分镜并合成旁白，只返回待审作品，不发布。数字人请在客户端另选人物和音色。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "templateId": {
+            "type": "string"
+          },
+          "durationSec": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 180
+          },
+          "templateSequence": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 24,
+            "items": {
+              "type": "string"
+            },
+            "description": "仅对用户要串联不同表现手法的片子，按故事顺序填 mixable 为真的内置模板 ID。首项须等于 templateId。每段至少 3 秒，最多 24 段。换模板也只讲一件事，不要拼现成片。"
+          },
+          "lessonOptions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "route": {
+                "type": "string",
+                "maxLength": 720,
+                "description": "地图需要已核实的 2 至 8 个地点，用 > 分隔。如 上海 > 新加坡。未知时请先询问。"
+              },
+              "anatomy": {
+                "type": "string",
+                "enum": [
+                  "breath",
+                  "eye"
+                ],
+                "description": "人体科普须明确选呼吸或视觉。"
+              }
+            }
+          },
+          "musicId": {
+            "type": "string",
+            "enum": [
+              "warm_piano",
+              "vibe_score",
+              "epic_tech",
+              "editorial_jazz",
+              "modern_electro",
+              "dark_cyber",
+              "dj_recall_beat",
+              "upbeat_pop"
+            ],
+            "description": "一条片使用同一首配乐。暖纸钢琴 warm_piano、巧合时钟 vibe_score、科技史诗 epic_tech、编辑部轻爵士 editorial_jazz、未来电子 modern_electro、暗黑脉冲 dark_cyber、回忆鼓点 dj_recall_beat、轻快节拍 upbeat_pop"
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "portrait",
+              "landscape"
+            ]
+          },
+          "goal": {
+            "type": "string",
+            "maxLength": 480
+          },
+          "soundDesign": {
+            "type": "boolean",
+            "description": "在带旁白、配乐的原创动画中按动作添加本地音效和配乐留白。关闭请传 false。"
+          },
+          "resumePrevious": {
+            "type": "boolean",
+            "description": "仅在同一项目的上次响应明确提示可续做时，沿用原参数继续。仍需显式确认费用。"
+          },
+          "omitPrice": {
+            "type": "boolean",
+            "description": "本片不出现价格，包括简介和标签。"
+          },
+          "speechModel": {
+            "type": "string"
+          },
+          "speechChannel": {
+            "type": "string",
+            "enum": [
+              "default",
+              "voice_group"
+            ],
+            "description": "仅明确选择中国站豆包 2.0 语音分组时使用 voice_group，单独计费。"
+          },
+          "voiceId": {
+            "type": "string"
+          },
+          "confirmGeneration": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "projectId",
+          "templateId",
+          "confirmGeneration"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_run_agent",
+      "domain": "diagnostics",
+      "description": "直接把一句自然语言任务交给 CosmicFlow 内置超级 AI 助手闭环执行（支持 normal / plan / goal / search 模式，可自动调度浏览器 Computer Use、发帖、上架、手机微信、钉钉/企微、联网搜索与素材创作）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "type": "string",
+            "description": "要 CosmicFlow AI 助手完成的具体任务或目标"
+          },
+          "agentMode": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "plan",
+              "goal",
+              "search"
+            ],
+            "description": "执行模式，默认 goal"
+          },
+          "chatId": {
+            "type": "string",
+            "description": "可选：续接指定对话 ID"
+          }
+        },
+        "required": [
+          "task"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_workspace_overview",
+      "domain": "diagnostics",
+      "description": "读取 CosmicFlow 全工作台实时数据概览（全部分组、41 平台账号、登录态、未读消息、知识库、手机微信状态、定时任务与企业插件状态）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_list_groups",
+      "domain": "accounts",
+      "description": "列出 CosmicFlow 中所有账号分组（按手机号 / 品牌 / 业务线）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_create_group",
+      "domain": "accounts",
+      "description": "在 CosmicFlow 中新建一个账号分组。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_list_accounts",
+      "domain": "accounts",
+      "description": "列出 CosmicFlow 中全部电商店铺、手机微信与自媒体账号、分组及在线登录状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_manage_account",
+      "domain": "accounts",
+      "description": "调整指定账号的归属分组或自动回复模式（auto / notify）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "autoReplyMode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "notify"
+            ]
+          },
+          "alias": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_get_conversations",
+      "domain": "customer_service",
+      "description": "读取 CosmicFlow 统一消息汇总中的客户提问与待回复会话。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_search_kb",
+      "domain": "knowledge",
+      "description": "检索 CosmicFlow 内部资料库、产品报价表与标准问答库。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "topK": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_generate_reply",
+      "domain": "customer_service",
+      "description": "结合 CosmicFlow 内部资料库和分组人设，为某条买家消息生成拟人客服回复。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "chat",
+              "comment"
+            ]
+          },
+          "history": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sender",
+                "text"
+              ],
+              "properties": {
+                "sender": {
+                  "type": "string",
+                  "enum": [
+                    "buyer",
+                    "agent"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 2400
+                }
+              }
+            }
+          },
+          "buyerMessage": {
+            "type": "string"
+          },
+          "platformId": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "buyerMessage"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_browser_open",
+      "domain": "browser",
+      "description": "打开 CosmicFlow 中某个已登录账号的隔离浏览器窗口（支持发帖、商品管理、客服消息或自定义 URL），并扫描页面元素。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "publish",
+              "chat",
+              "custom"
+            ]
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "dynamic",
+              "article",
+              "video",
+              "product"
+            ]
+          },
+          "customUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_browser_inspect",
+      "domain": "browser",
+      "description": "扫描已打开平台浏览器窗口中的全部可点击按钮、输入框与文件上传位。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_browser_click",
+      "domain": "browser",
+      "description": "通过 Computer Use 拟人贝塞尔轨迹点击平台页面上的指定按钮或链接。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "elementIndex": {
+            "type": "number"
+          },
+          "textHint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_browser_type",
+      "domain": "browser",
+      "description": "通过 Computer Use 拟人节奏在平台页面指定输入框键入文字。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "elementIndex": {
+            "type": "number"
+          },
+          "textHint": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "clearFirst": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accountId",
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_browser_upload",
+      "domain": "browser",
+      "description": "向平台页面文件上传框静默挂载本机图片或视频路径。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "filePaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "accountId",
+          "filePaths"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_publish_social",
+      "domain": "publishing",
+      "description": "调用 CosmicFlow 多平台发布引擎向指定自媒体账号一键批量预填图文/长文/视频。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "dynamic",
+              "article",
+              "video"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mediaPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "accountIds",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_generate_speech_asset",
+      "domain": "studio",
+      "description": "仅在用户要求朗读或配音时调用中转语音模型。合成 MP3，保存到素材库，可能计费。保留原稿用词和标点，不朗读指令或未经指定的资料。失败时不要自行重新提交。",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "只填写要朗读的正文"
+          },
+          "model": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "grok-tts",
+              "doubao-seed-tts-2.0",
+              "doubao-seed-tts-3.0"
+            ],
+            "description": "默认 auto，按登录站点选择豆包或 Grok。用户指定时遵照选择，若该站点不支持请说明。"
+          },
+          "voiceId": {
+            "type": "string",
+            "enum": [
+              "joey_female",
+              "vv_fresh_female",
+              "sisi_crisp_female",
+              "pro_male_narrator",
+              "calm_doc_male",
+              "ruya_gentle_male",
+              "sunny_young_male",
+              "eve",
+              "ara",
+              "aurora",
+              "luna",
+              "leo",
+              "rex",
+              "sal",
+              "atlas",
+              "multi_female_tuanzi_v3_uranus_bigtts",
+              "multi_female_zhixingnv_v3_uranus_bigtts",
+              "multi_female_wenrouxiaoya_v3_uranus_bigtts",
+              "multi_female_qiaopinv_v3_uranus_bigtts",
+              "multi_male_m191_v3_uranus_bigtts",
+              "multi_male_taocheng_v3_uranus_bigtts",
+              "multi_male_shenyeboke_v3_uranus_bigtts",
+              "multi_male_yangguangqingnian_v3_uranus_bigtts"
+            ],
+            "description": "默认使用模型首选音色。通用音色 joey_female 小禾女声（小何 2.0） 温暖叙事、vv_fresh_female VV 女声 灵动清新、sisi_crisp_female 思思女声 爽快科普、pro_male_narrator 硬核男声 评测讲解、calm_doc_male 纪录片男声 深沉叙事、ruya_gentle_male 逸辰男声 温润稳重、sunny_young_male 阳光男声 活力种草。Grok 专用 eve 自然女声、ara 温暖女声、aurora 表现力女声、luna 柔美女声、leo 醇厚男声、rex 沉稳男声、sal 叙事男声、atlas 清晰男声。豆包 3.0 专用 multi_female_tuanzi_v3_uranus_bigtts 团子 · 女声、multi_female_zhixingnv_v3_uranus_bigtts 知性女声、multi_female_wenrouxiaoya_v3_uranus_bigtts 温柔小雅 · 女声、multi_female_qiaopinv_v3_uranus_bigtts 俏皮女声、multi_male_m191_v3_uranus_bigtts 云舟 · 男声、multi_male_taocheng_v3_uranus_bigtts 小天 · 男声、multi_male_shenyeboke_v3_uranus_bigtts 深夜播客 · 男声、multi_male_yangguangqingnian_v3_uranus_bigtts 阳光青年 · 男声。"
+          },
+          "speechChannel": {
+            "type": "string",
+            "enum": [
+              "default",
+              "voice_group"
+            ],
+            "description": "仅明确选择中国站豆包 2.0 的语音分组时传 voice_group。单独计费。失败不自动重试。"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "可选，绑定到指定项目的素材库"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_generate_media",
+      "domain": "studio",
+      "description": "调用 CosmicFlow 官方通道生成 AI 图片、视频或语音配音并自动存入素材库。语音可能计费，限用户主动要求。可用 cosmicflow_generate_speech_asset 单独配音。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "speech",
+              "video"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "description": "语音只填写要朗读的正文"
+          },
+          "model": {
+            "type": "string",
+            "description": "语音可选 auto、grok-tts、doubao-seed-tts-2.0、doubao-seed-tts-3.0"
+          },
+          "voiceId": {
+            "type": "string",
+            "enum": [
+              "joey_female",
+              "vv_fresh_female",
+              "sisi_crisp_female",
+              "pro_male_narrator",
+              "calm_doc_male",
+              "ruya_gentle_male",
+              "sunny_young_male",
+              "eve",
+              "ara",
+              "aurora",
+              "luna",
+              "leo",
+              "rex",
+              "sal",
+              "atlas",
+              "multi_female_tuanzi_v3_uranus_bigtts",
+              "multi_female_zhixingnv_v3_uranus_bigtts",
+              "multi_female_wenrouxiaoya_v3_uranus_bigtts",
+              "multi_female_qiaopinv_v3_uranus_bigtts",
+              "multi_male_m191_v3_uranus_bigtts",
+              "multi_male_taocheng_v3_uranus_bigtts",
+              "multi_male_shenyeboke_v3_uranus_bigtts",
+              "multi_male_yangguangqingnian_v3_uranus_bigtts"
+            ],
+            "description": "默认使用模型首选音色。通用音色 joey_female 小禾女声（小何 2.0） 温暖叙事、vv_fresh_female VV 女声 灵动清新、sisi_crisp_female 思思女声 爽快科普、pro_male_narrator 硬核男声 评测讲解、calm_doc_male 纪录片男声 深沉叙事、ruya_gentle_male 逸辰男声 温润稳重、sunny_young_male 阳光男声 活力种草。Grok 专用 eve 自然女声、ara 温暖女声、aurora 表现力女声、luna 柔美女声、leo 醇厚男声、rex 沉稳男声、sal 叙事男声、atlas 清晰男声。豆包 3.0 专用 multi_female_tuanzi_v3_uranus_bigtts 团子 · 女声、multi_female_zhixingnv_v3_uranus_bigtts 知性女声、multi_female_wenrouxiaoya_v3_uranus_bigtts 温柔小雅 · 女声、multi_female_qiaopinv_v3_uranus_bigtts 俏皮女声、multi_male_m191_v3_uranus_bigtts 云舟 · 男声、multi_male_taocheng_v3_uranus_bigtts 小天 · 男声、multi_male_shenyeboke_v3_uranus_bigtts 深夜播客 · 男声、multi_male_yangguangqingnian_v3_uranus_bigtts 阳光青年 · 男声。"
+          }
+        },
+        "required": [
+          "kind",
+          "prompt"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_phone_status",
+      "domain": "phone",
+      "description": "查看内置轻量安卓手机虚拟机运行状态、已安装状态、在线设备与手机微信配置。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_phone_inspect_wechat",
+      "domain": "phone",
+      "description": "扫描内置手机微信会话列表或当前界面控件；自动排除微信支付/微信运动/微信团队/公众号/服务通知/文件传输助手等官方号，只返回真实可回复客户。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serial": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "chat_list",
+              "ui_tree"
+            ],
+            "description": "默认 chat_list（带官方号过滤）"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_phone_action",
+      "domain": "phone",
+      "description": "直接操控内置虚拟手机：启动/关机、打开微信、拟人点击、滑动、输入中文或按键。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "start_vm",
+              "stop_vm",
+              "open_wechat",
+              "tap",
+              "swipe",
+              "type",
+              "key"
+            ]
+          },
+          "serial": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "x2": {
+            "type": "number"
+          },
+          "y2": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          },
+          "keycode": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_configure_phone_wechat",
+      "domain": "phone",
+      "description": "直接调节内置手机微信的自动回复开关、拟人延迟、固定拉群成员、群命名模板、欢迎语及排除官方号列表。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "autoReply": {
+            "type": "boolean"
+          },
+          "replyDelayMinSec": {
+            "type": "number"
+          },
+          "replyDelayMaxSec": {
+            "type": "number"
+          },
+          "fixedGroupMembers": {
+            "type": "string"
+          },
+          "groupNameTemplate": {
+            "type": "string"
+          },
+          "welcomeMessage": {
+            "type": "string"
+          },
+          "excludedAccounts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_manage_schedules",
+      "domain": "phone",
+      "description": "查看、新增、修改、开关、删除或立即触发 CosmicFlow 的定时自动化任务（如微信定时巡检自动回复、自动通过好友、自动建群拉团队）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "upsert",
+              "delete",
+              "run_now"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "wechat_auto_reply",
+              "wechat_auto_accept",
+              "wechat_auto_group",
+              "custom_agent_task"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "intervalSec": {
+            "type": "number"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_enterprise_im",
+      "domain": "phone",
+      "description": "配置、测通或通过「企业微信 MCP」/「钉钉 ACP」发送消息及拉取微信客服咨询。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "plugin": {
+            "type": "string",
+            "enum": [
+              "wecom",
+              "dingtalk"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "configure",
+              "send",
+              "test",
+              "sync_kf"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "configPatch": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "plugin",
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_web_search",
+      "domain": "analytics",
+      "description": "通过 CosmicFlow 执行实时联网搜索获取最新行情、热点或平台规则。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "maxResults": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_list_platforms",
+      "domain": "accounts",
+      "description": "列出 CosmicFlow 支持的全部 44 个平台（国内电商、海外电商 eBay/Amazon/TikTok Shop、国内与海外自媒体），支持按类目/区域筛选。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "ecommerce",
+              "social"
+            ]
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "cn",
+              "global"
+            ]
+          },
+          "publishSupported": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_get_platform",
+      "domain": "accounts",
+      "description": "查询指定平台的详细元数据（登录页、客服页、商品管理页、发布页、支持的发布类型与风控策略）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "string",
+            "description": "平台 ID，如 ebay / amazon / tiktok_shop / pdd / xiaohongshu"
+          }
+        },
+        "required": [
+          "platformId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_add_account",
+      "domain": "accounts",
+      "description": "向 CosmicFlow 添加单个店铺或自媒体账号（支持 eBay、Amazon、TikTok Shop 等全部 44 个平台），并可归入指定分组。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "string"
+          },
+          "alias": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "autoReplyMode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "notify"
+            ]
+          }
+        },
+        "required": [
+          "platformId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_add_accounts_batch",
+      "domain": "accounts",
+      "description": "批量向 CosmicFlow 添加多个平台账号并统一归入指定分组（可带统一备注后缀）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "platformId": {
+                  "type": "string"
+                },
+                "alias": {
+                  "type": "string"
+                },
+                "suffix": {
+                  "type": "string"
+                },
+                "groupId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "platformId"
+              ]
+            }
+          },
+          "groupId": {
+            "type": "string"
+          },
+          "suffix": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_delete_account",
+      "domain": "accounts",
+      "description": "从 CosmicFlow 移除指定账号（需明确传 confirm=true）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "accountId",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_update_group",
+      "domain": "accounts",
+      "description": "修改指定账号分组的名称或备注信息。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_delete_group",
+      "domain": "accounts",
+      "description": "删除指定账号分组（保留账号但解除分组归属，并释放该组绑定的静态代理）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "groupId",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_get_account_detail",
+      "domain": "accounts",
+      "description": "获取单个账号的完整诊断视图（平台元数据、隔离分区、代理出口、虚拟电脑硬件指纹、未读与自动回复状态）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_list_overseas_ecommerce_accounts",
+      "domain": "accounts",
+      "description": "专门列出海外跨境电商店铺账号（eBay、Amazon、TikTok Shop）及其登录态、海外代理绑定与准备状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "string",
+            "enum": [
+              "ebay",
+              "amazon",
+              "tiktok_shop"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_list_projects",
+      "domain": "knowledge",
+      "description": "列出 CosmicFlow 中的全部产品/业务项目及其领域、标语、SKU 数量和标签。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "可选：按名称、领域或 SKU 关键词筛选"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_upsert_project",
+      "domain": "knowledge",
+      "description": "新建或更新一个业务项目（含产品介绍、核心服务、卖点、局限、常见问答、合规说明与 SKU 报价表）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "留空则新建项目，传入已有 ID 则更新"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sector": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "overview": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "coreService": {
+            "type": "string"
+          },
+          "advantages": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "knowledge": {
+            "type": "string"
+          },
+          "complianceNote": {
+            "type": "string"
+          },
+          "refUrl": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skuRows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_delete_project",
+      "domain": "knowledge",
+      "description": "删除指定业务项目（需传 confirm=true）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "projectId",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_list_project_files",
+      "domain": "knowledge",
+      "description": "列出指定项目资料夹中的全部本地图片、表格、文档与音视频文件。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_kb_summary",
+      "domain": "knowledge",
+      "description": "查看本地 RAG 知识库总览（文档数、切片数、标准问答数与自进化问答数）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_kb_list_docs",
+      "domain": "knowledge",
+      "description": "列出已导入本地知识库的全部文档与字数、导入时间。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_kb_ingest_text",
+      "domain": "knowledge",
+      "description": "直接将产品文档、报价表文本或客服话术写入本地 RAG 知识库（自动切片并识别结构化 QA）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_kb_delete_doc",
+      "domain": "knowledge",
+      "description": "从本地知识库删除指定文档及其所有向量切片。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "docId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "docId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_kb_list_qas",
+      "domain": "knowledge",
+      "description": "列出本地知识库中的标准问答与真人自进化问答。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "source": {
+            "type": "string",
+            "description": "可选：manual / auto_import / human_evolution"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_kb_upsert_qa",
+      "domain": "knowledge",
+      "description": "新增或更新一条高优先级标准问答（用于精准客服回答与对外 AI 客服 API）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "question",
+          "answer"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_kb_delete_qa",
+      "domain": "knowledge",
+      "description": "删除本地知识库中的一条标准问答。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "qaId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "qaId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_kb_extract_qas",
+      "domain": "knowledge",
+      "description": "调用模型从已导入知识库文档中自动提炼标准问答对并入库。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "docId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "docId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_get_reply_style",
+      "domain": "customer_service",
+      "description": "读取当前全局及各分组的客服回复风格（人设名称、语气预设、系统提示词与拟人防封参数）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "description": "可选：查看指定分组的专属规则"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_update_reply_style",
+      "domain": "customer_service",
+      "description": "更新全局或指定分组的客服回复风格（personaName / stylePreset / systemPrompt）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "description": "留空更新全局规则，传入 groupId 更新该分组专属规则"
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "仅分组规则有效：是否启用分组专属人设"
+          },
+          "personaName": {
+            "type": "string"
+          },
+          "stylePreset": {
+            "type": "string",
+            "enum": [
+              "human_warm",
+              "pro_crisp",
+              "high_convert",
+              "custom"
+            ]
+          },
+          "systemPrompt": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_update_humanization",
+      "domain": "customer_service",
+      "description": "更新客服防封与拟人节奏参数（等待秒数、每分钟/小时/天上限、同客冷却、电商防导流、禁发词与转人工关键词）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "delayMinSec": {
+            "type": "number"
+          },
+          "delayMaxSec": {
+            "type": "number"
+          },
+          "minGapSec": {
+            "type": "number"
+          },
+          "maxPerMin": {
+            "type": "number"
+          },
+          "maxPerHour": {
+            "type": "number"
+          },
+          "maxPerDay": {
+            "type": "number"
+          },
+          "perPeerCooldownSec": {
+            "type": "number"
+          },
+          "ecommerceBlockOffPlatform": {
+            "type": "boolean"
+          },
+          "forbiddenWords": {
+            "type": "string"
+          },
+          "escalateKeywords": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_upsert_conversation",
+      "domain": "customer_service",
+      "description": "写入或更新一条跨平台客户会话记录到统一消息汇总。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "platformId": {
+            "type": "string"
+          },
+          "peerName": {
+            "type": "string"
+          },
+          "lastBuyerMessage": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "replied",
+              "escalated"
+            ]
+          }
+        },
+        "required": [
+          "peerName",
+          "lastBuyerMessage"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_record_reply",
+      "domain": "customer_service",
+      "description": "记录某条会话的最终发送回复，并可选自动沉淀为自进化标准问答。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string"
+          },
+          "replyText": {
+            "type": "string"
+          },
+          "learn": {
+            "type": "boolean",
+            "description": "是否记住本次人工/确认回复用于后续自进化"
+          }
+        },
+        "required": [
+          "conversationId",
+          "replyText"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_delete_conversation",
+      "domain": "customer_service",
+      "description": "删除指定客户会话记录。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "conversationId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversationId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_check_escalation",
+      "domain": "customer_service",
+      "description": "检查客户消息是否命中转人工规则（退款/投诉/专票/大单议价等关键词）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "buyerMessage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "buyerMessage"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_sanitize_reply",
+      "domain": "customer_service",
+      "description": "对回复草稿执行去 AI 味清洗及对应平台的合规防导流过滤（支持国内外电商与自媒体）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "platformId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_cs_api_status",
+      "domain": "customer_service",
+      "description": "查看「对外 AI 客服 API」运行状态、监听端口、Base URL、开放端点（含 OpenAI 兼容接口）及调用统计。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_cs_api_configure",
+      "domain": "customer_service",
+      "description": "开启/关闭并配置「对外 AI 客服 API」（API 网络地址 Base URL、端口、绑定地址、CORS 允许来源、默认分组人设与自定义 API Key）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "publicBaseUrl": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 65535
+          },
+          "bindHost": {
+            "type": "string",
+            "enum": [
+              "127.0.0.1",
+              "0.0.0.0"
+            ]
+          },
+          "apiKey": {
+            "type": "string"
+          },
+          "allowedOrigins": {
+            "type": "string"
+          },
+          "defaultGroupId": {
+            "type": "string"
+          },
+          "rateLimitPerMin": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_cs_api_regenerate_key",
+      "domain": "customer_service",
+      "description": "重新生成一条新的「对外 AI 客服 API」Bearer Key 并立即生效。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_cs_api_test",
+      "domain": "customer_service",
+      "description": "通过真实本地 HTTP 请求测试「对外 AI 客服 API」的连通性、鉴权与回复效果。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_list_publish_jobs",
+      "domain": "publishing",
+      "description": "查询最近的跨平台发布任务列表、目标账号和预填/审核状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_generate_platform_copy",
+      "domain": "publishing",
+      "description": "结合本地知识库事实，为指定目标平台（如小红书/抖音/知乎/eBay/Amazon）生成去 AI 味标题、正文、话题与开场钩子。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "dynamic",
+              "article",
+              "video"
+            ]
+          },
+          "targetPlatforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "useKb": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "topic"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_adapt_content_for_platform",
+      "domain": "publishing",
+      "description": "按 MultiPost 确定性适配规则预览目标平台的标题截断、话题格式和富文本安全 HTML 输出。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "platformId": {
+            "type": "string"
+          },
+          "contentType": {
+            "type": "string",
+            "enum": [
+              "dynamic",
+              "article",
+              "video"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "platformId",
+          "body"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_list_media_library",
+      "domain": "publishing",
+      "description": "列出素材库/作品库中的视频、图文包、电商产品包与音频资产（可按项目、类型、审核状态筛选）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "video",
+              "image",
+              "audio",
+              "script"
+            ]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "revision"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_update_media_review",
+      "domain": "publishing",
+      "description": "更新素材库作品的审核状态（approved / pending / revision）与审核备注。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mediaId": {
+            "type": "string"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "revision"
+            ]
+          },
+          "reviewNote": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mediaId",
+          "reviewStatus"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_blender_status",
+      "domain": "studio",
+      "description": "真实检测本机 Blender CLI 与 CosmicFlow 内置 bpy 4.5 环境是否安装、版本号、Cycles 可用性及工坊模板真实引擎映射。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_blender_render_scene",
+      "domain": "studio",
+      "description": "调用本机真实 Blender (`blender -b`) 或 bpy 4.5 环境无头渲染 `.blend` 场景或 Python `bpy` 脚本，输出真实成图/视频文件（未安装时如实报错）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "blendFile": {
+            "type": "string",
+            "description": "可选：本机 .blend 文件绝对路径"
+          },
+          "pythonScriptPath": {
+            "type": "string",
+            "description": "可选：本机 Blender Python (.py) 脚本路径"
+          },
+          "pythonScript": {
+            "type": "string",
+            "description": "可选：直接执行的 bpy Python 渲染脚本源码"
+          },
+          "outputPath": {
+            "type": "string",
+            "description": "输出图片或视频路径（默认写入临时目录）"
+          },
+          "frame": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "engine": {
+            "type": "string",
+            "enum": [
+              "CYCLES",
+              "BLENDER_EEVEE_NEXT",
+              "BLENDER_WORKBENCH"
+            ]
+          },
+          "samples": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 512
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 4096
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 4096
+          },
+          "timeoutSec": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 1800
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_blender_render_light_courier",
+      "domain": "studio",
+      "description": "调用内置「星光邮差」Cycles 场景（electron/light-rig/direct.py），选择 stock 母片或本机 bpy 实时重绘 96 帧。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "stock",
+              "blender"
+            ]
+          },
+          "palette": {
+            "type": "string",
+            "enum": [
+              "night",
+              "ocean",
+              "rose"
+            ]
+          },
+          "lanternCount": {
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 42
+          },
+          "lens": {
+            "type": "integer",
+            "minimum": 32,
+            "maximum": 54
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_list_voices_and_music",
+      "domain": "studio",
+      "description": "列出创作工坊全部内置/自定义配音音色与配乐 BGM 清单。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_list_digital_human_presets",
+      "domain": "studio",
+      "description": "列出已保存的数字人预设、视频驱动模型及 AI 视频三档配置。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_gallery_query",
+      "domain": "studio",
+      "description": "检索统一标签图库（可按项目 ID、标签或槽位筛选本地实拍与融合底图）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_browser_scroll",
+      "domain": "browser",
+      "description": "在已打开的平台隔离浏览器窗口中滚动页面并等待动态元素渲染。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "deltaY": {
+            "type": "number",
+            "description": "垂直滚动像素，默认 600"
+          },
+          "waitMs": {
+            "type": "number",
+            "description": "滚动后等待毫秒数，默认 900"
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_browser_select",
+      "domain": "browser",
+      "description": "通过 Computer Use 在平台页面的下拉框中选择指定选项。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "elementIndex": {
+            "type": "number"
+          },
+          "textHint": {
+            "type": "string"
+          },
+          "optionText": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "optionText"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_browser_close_windows",
+      "domain": "browser",
+      "description": "关闭全部由 AI 助手或批量发布打开的辅助平台浏览器窗口。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_fingerprint_get_profile",
+      "domain": "browser",
+      "description": "查看指定账号分组绑定的虚拟电脑固定硬件指纹（GPU、CPU 核数、内存、屏幕、WebRTC 防漏）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "groupId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_fingerprint_rotate",
+      "domain": "browser",
+      "description": "为指定账号分组重新生成并绑定一套全新的虚拟电脑硬件指纹（仅环境异常时使用）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "groupId",
+          "confirm"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_session_check_auth",
+      "domain": "browser",
+      "description": "查看各账号的登录态汇总、隔离分区名及对应平台的持久化 Cookie 规则。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_proxy_get_state",
+      "domain": "proxy",
+      "description": "查看全局 ISP 静态代理池状态、空闲/已锁数量、每个分组绑定的固定出口 IP 与漂移告警。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_proxy_import_pool",
+      "domain": "proxy",
+      "description": "批量导入 HTTP / SOCKS5 独享静态 ISP 代理到 CosmicFlow 代理池（支持自动去重与格式校验）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "rawText": {
+            "type": "string",
+            "description": "每行一条代理，支持 http://user:pass@ip:port#备注 或 ip:port:user:pass"
+          }
+        },
+        "required": [
+          "rawText"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_proxy_remove_item",
+      "domain": "proxy",
+      "description": "从静态代理池移除指定代理条目。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "proxyId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "proxyId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_proxy_assign_group",
+      "domain": "proxy",
+      "description": "为指定分组分配固定代理（auto 随机锁死空闲 IP / swap 调换 / custom 手动填代理 / direct 切回直连）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "swap",
+              "custom",
+              "direct"
+            ]
+          },
+          "customLine": {
+            "type": "string",
+            "description": "mode=custom 时填写单条代理地址"
+          }
+        },
+        "required": [
+          "groupId",
+          "mode"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_proxy_assign_all",
+      "domain": "proxy",
+      "description": "一键为全部未配置代理的分组自动分配并锁死空闲静态代理。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_proxy_test",
+      "domain": "proxy",
+      "description": "实时检测指定代理条目或分组出口 IP、归属地与网络延迟（检测静态线路是否漂移）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "proxyId": {
+            "type": "string"
+          },
+          "groupId": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_proxy_update_settings",
+      "domain": "proxy",
+      "description": "更新全局代理盾设置（总开关、新建分组自动分配、IP 漂移告警）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "shieldEnabled": {
+            "type": "boolean"
+          },
+          "autoAssignOnCreateGroup": {
+            "type": "boolean"
+          },
+          "alertOnIpDrift": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_antiban_stats",
+      "domain": "proxy",
+      "description": "查询指定账号的防封限流统计（分/时/日已发计数与熔断状态），支持传 reset=true 重置熔断。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          },
+          "reset": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_phone_capture_screen",
+      "domain": "phone",
+      "description": "抓取内置轻量安卓手机虚拟机当前屏幕截图（返回 base64 元数据与尺寸）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serial": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_radar_get_state",
+      "domain": "analytics",
+      "description": "查看评论区引流雷达当前线索列表、发送记录和防封限流规则。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_radar_add_lead",
+      "domain": "analytics",
+      "description": "手动向评论区引流雷达添加一条目标帖子线索（含平台、URL、作者与正文摘要）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "author": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_radar_generate_draft",
+      "domain": "analytics",
+      "description": "为指定评论区引流线索生成一条去广告味、自然行家口吻的回复草稿。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "leadId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_radar_update_limits",
+      "domain": "analytics",
+      "description": "调整评论区引流防封限流参数（单账号每小时/每天上限及冷却秒数）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "maxPerHourPerAccount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "maxPerDayPerAccount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "minCooldownSec": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 3600
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_analytics_summary",
+      "domain": "analytics",
+      "description": "生成 CosmicFlow 全域运营与健康分析报表（各平台/国内海外在线率、会话待处理/转人工漏斗、内容审核通过率、发布记录统计）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_web_fetch",
+      "domain": "analytics",
+      "description": "抓取任意公开网页的正文文本与标题，供调研、选品与合规核对使用。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_diagnostics_report",
+      "domain": "diagnostics",
+      "description": "生成 CosmicFlow 全系统自检诊断报告（版本、操作系统、MCP 工具数、对外客服 API、Blender/bpy、代理盾、知识库与数据目录状态）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_get_config",
+      "domain": "diagnostics",
+      "description": "读取脱敏后的当前工作区配置（主题、模型槽位、站点、客服开关、拟人规则与对外客服 API 元数据，绝不泄露明文密钥）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_update_config",
+      "domain": "diagnostics",
+      "description": "更新安全的工作区偏好配置（theme / realtimeReply / desktopNotify / autoMonitorEnabled / autoMonitorIntervalSec / temperature / maxTokens）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "theme": {
+            "type": "string",
+            "enum": [
+              "light",
+              "dark"
+            ]
+          },
+          "realtimeReply": {
+            "type": "boolean"
+          },
+          "desktopNotify": {
+            "type": "boolean"
+          },
+          "autoMonitorEnabled": {
+            "type": "boolean"
+          },
+          "autoMonitorIntervalSec": {
+            "type": "integer",
+            "minimum": 5,
+            "maximum": 300
+          },
+          "temperature": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "maxTokens": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 8192
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_updater_status",
+      "domain": "diagnostics",
+      "description": "查询 CosmicFlow 当前应用版本号与在线更新器状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_cloud_sync_status",
+      "domain": "diagnostics",
+      "description": "查询个人云档案同步状态、版本号与最近同步时间。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

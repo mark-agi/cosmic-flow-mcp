@@ -1,0 +1,56 @@
+{
+  "name": "cosmic-flow-mcp",
+  "version": "1.0.0",
+  "description": "Official 115-tool MCP Server & Multi-Agent Skill Plugin for CosmicFlow (Antigravity, Claude Code, Codex, Cursor, CosmicBots)",
+  "type": "module",
+  "license": "MIT",
+  "author": "CosmicAGI",
+  "homepage": "https://cosmicagi.cn/software",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mark-agi/cosmic-flow-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cosmicflow",
+    "cosmicagi",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "cursor",
+    "ecommerce",
+    "ai-customer-service",
+    "multi-platform-publishing",
+    "blender",
+    "ebay",
+    "amazon",
+    "tiktok-shop"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "cosmic-flow-mcp": "./bin/cosmic-flow-mcp.mjs",
+    "cosmic-flow-setup": "./bin/setup.mjs"
+  },
+  "exports": {
+    ".": "./src/server.mjs",
+    "./discovery": "./src/discovery.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "skills/",
+    "install.sh",
+    "install.ps1",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/cosmic-flow-mcp.mjs",
+    "setup": "node bin/setup.mjs",
+    "test": "node --test tests/smoke.test.mjs"
+  }
+}
