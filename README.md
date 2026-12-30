@@ -1,10 +1,11 @@
-# CosmicFlow MCP Server & Agent Skill Plugin (`cosmic-flow-mcp` v3.0 · for CosmicFlow v5.0)
+# CosmicFlow MCP Server & Agent Skill Plugin (`cosmic-flow-mcp` v3.1 · for CosmicFlow v5.1)
 
-> **126 Production MCP Tools + Skill Pack for [CosmicFlow v5.0](https://cosmicagi.cn/software)**  
+> **126 Production MCP Tools + Skill Pack for [CosmicFlow v5.1](https://cosmicagi.cn/software)**  
 > **Ecosystem-Locked Security Default**: Built natively for **CosmicFlow Internal Full-Power Computer Agent** & **CosmicBots** (external third-party agents like Codex / Claude Code / Cursor / Antigravity are blocked with HTTP `403 EXTERNAL_AGENT_BLOCKED` by default unless explicitly opted in inside CosmicFlow).
 
-**CosmicFlow v5.0 核心升级：**
-- **P0 秒开原生浏览器底座 (`WebContentsView`)**：彻底替换慢重多层 `<webview>` 叠加与冗余代理竞态，启动静默预热、单可见视图渲染、后台自动降频与 2 分钟空闲休眠，点击秒进。
+**CosmicFlow v5.1 核心升级：**
+- **P0 零卡顿极速原生浏览器底座 (`WebContentsView`)**：彻底清除高频重绘与冗余观察器，实测空闲 GPU 占用从 37.5% 降至 <1%；启动静默预热、单可见视图渲染、支持 12 活跃常驻 + 15 分钟空闲休眠与落盘保活，80+ 账号支持搜索、在线/待登筛选与「常驻固定」置顶。
+- **高风控登录态持久保活 + 46 平台矩阵（新增 WhatsApp Web / Telegram Web）**：原生对齐真实 Chromium 内核 UA 与 TLS 指纹，零篡改保护微信视频号、公众号、Google/YouTube、WhatsApp、Telegram 等高信任凭据，并升级「真实 Chrome 登录」CDP Cookie + localStorage 同步。
 - **P1 全能内置电脑 Agent + 生态白名单安全锁**：内置媲美 Codex / Claude Code / CosmicBots 的全能自主 Agent（本地 Shell / 文件读写 / OS 操控 / 子 Agent 协作 / 强模型锁定 / 强制多模态抽帧审片返工闭环），同时 MCP 服务默认仅对 Cosmic 生态（内置 Agent + CosmicBots）开放，不再默认自动注入第三方 Agent 配置。
 - **P2 创作工坊双引擎升级**：新增 **动态数字人精品课件引擎**（解除 16 页上限至 200 页 PPTX/讲稿，自动配动效图解 + 圆形讲师画中画，1080p 低算力稳出长课）与 **一键爆款二创防重矩阵引擎**（单次 1–10 条 6 层防重变体 + 换讲师画中画 + 透明 Hook/CTA 焦点横幅 + 全唯一 SHA-256）。
 
@@ -35,7 +36,7 @@ npx github:mark-agi/cosmic-flow-mcp
 ```
 
 What the installer automatically does:
-1. Checks whether the **CosmicFlow v5.0** desktop app is installed (if missing, guides/opens official download at [https://cosmicagi.cn/software](https://cosmicagi.cn/software)).
+1. Checks whether the **CosmicFlow v5.1** desktop app is installed (if missing, guides/opens official download at [https://cosmicagi.cn/software](https://cosmicagi.cn/software)).
 2. Launches CosmicFlow if installed and waits for its local MCP server (`http://127.0.0.1:19527/mcp`) to become healthy.
 3. Registers `cosmicflow` MCP server into **CosmicBots** (`~/.cosmic-bots/config.json`) with `X-CosmicFlow-Client: cosmic_bots` by default.
    - External third-party agents (**Codex** / **Claude Code** / **Antigravity** / **Cursor**) are **not** auto-injected by default. Developers who explicitly want third-party access must pass `--allow-external` (or `--client=<id>`) AND enable **「开发者放行外部」** inside **CosmicFlow → AI 大脑 → MCP 安全策略**.
@@ -103,7 +104,7 @@ Environment variable overrides for the stdio bridge:
 | # | Domain · 功能域 | Count | Highlight Capabilities |
 |---|---|---:|---|
 | 0 | **Bootstrap & Lifecycle** | 2 | `cosmicflow_bootstrap_status`, `cosmicflow_install_cosmicflow` (auto-detect/launch/download CosmicFlow) |
-| 1 | **Accounts & 44 Platforms** | 13 | Domestic + Overseas E-Commerce (**eBay**, **Amazon**, **TikTok Shop**, PDD, JD, Taobao, Doudian, Xianyu, etc.) & 32 Social platforms, groups, batch add |
+| 1 | **Accounts & 46 Platforms** | 13 | Domestic + Overseas E-Commerce (**eBay**, **Amazon**, **TikTok Shop**, PDD, JD, Taobao, Doudian, Xianyu, etc.), 32 Social platforms & Web Chat (**WhatsApp Web**, **Telegram Web**), groups, batch add, 80+ search/pin keep-alive |
 | 2 | **Projects & Local RAG KB** | 16 | Projects, SKU tables, PDF/DOCX/MD/text ingestion, Golden QA CRUD, AI QA extraction, hybrid search |
 | 3 | **AI Customer Service & External CS API** | 14 | Reply style & group persona routing, humanization & anti-ban rules, escalation check, off-platform sanitizer, **External Website AI CS HTTP API** (`/api/public/cs/chat` & OpenAI-compatible `/v1/chat/completions`) |
 | 4 | **Multi-Platform Publishing & Review** | 12 | Deterministic MultiPost content projection, AI copywriting, draft pre-fill, reviewed batch upload, receipt verification |
