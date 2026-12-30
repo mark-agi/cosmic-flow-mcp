@@ -185,6 +185,26 @@ export function launchCosmicFlowApp(appPath = findInstalledCosmicFlowApp()) {
   }
 }
 
+export function detectClientRegistrations(homeDir = os.homedir()) {
+  const clients = [
+    { id: 'antigravity', name: 'Antigravity', configPath: path.join(homeDir, '.gemini', 'antigravity', 'mcp_config.json') },
+    { id: 'codex', name: 'Codex', configPath: path.join(homeDir, '.codex', 'config.toml') },
+    { id: 'claude_code', name: 'Claude Code', configPath: path.join(homeDir, '.claude.json') },
+    { id: 'cursor', name: 'Cursor', configPath: path.join(homeDir, '.cursor', 'mcp.json') },
+    { id: 'cosmic_bots', name: 'CosmicBots', configPath: path.join(homeDir, '.cosmic-bots', 'config.json') },
+  ];
+  return clients.map((c) => {
+    const exists = fs.existsSync(c.configPath);
+    let configured = false;
+    if (exists) {
+      try {
+        configured = fs.readFileSync(c.configPath, 'utf8').includes('cosmicflow');
+      } catch {}
+    }
+    return { ...c, configExists: exists, configured };
+  });
+}
+
 export function openDownloadPage(url = COSMICFLOW_DOWNLOAD_URL) {
   try {
     if (process.platform === 'darwin') {

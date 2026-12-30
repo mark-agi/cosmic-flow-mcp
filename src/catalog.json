@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "toolCount": 113,
+  "version": "5.0.0",
+  "toolCount": 120,
   "tools": [
     {
       "name": "cosmicflow_create_project_promotion",
@@ -2941,6 +2941,497 @@
       "inputSchema": {
         "type": "object",
         "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_assistant_decode_handoff",
+      "domain": "bridge",
+      "description": "外部 AI 助手（Antigravity / Codex / Claude Code）与 CosmicFlow 内置 AI 助手之间的双向协议解码与任务交接。自动解码 @项目、斜杠模式与权限策略，可选直接执行内置助手并返回结构化双端帧。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceAgent": {
+            "type": "string",
+            "enum": [
+              "antigravity",
+              "codex",
+              "claude_code",
+              "cursor",
+              "cosmic_bots"
+            ]
+          },
+          "sessionId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "projectName": {
+            "type": "string"
+          },
+          "task": {
+            "type": "string"
+          },
+          "agentMode": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "plan",
+              "goal",
+              "search",
+              "brainstorm"
+            ]
+          },
+          "execute": {
+            "type": "boolean",
+            "description": "true 时同步驱动内置 AI 助手执行（需已配置模型）；false/省略仅执行双向解码、上下文对齐与权限核对"
+          },
+          "requestedCapabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "memoryPatch": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "string",
+                "enum": [
+                  "global",
+                  "workspace",
+                  "project",
+                  "session"
+                ]
+              },
+              "key": {
+                "type": "string"
+              },
+              "content": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_assistant_memory_sync",
+      "domain": "bridge",
+      "description": "读取或写入 CosmicFlow 与外部 AI 助手之间的完整共享记忆快照（项目摘要、KB 检索命中、近期会话、跨助手笔记、已连接客户端，自动脱敏不含密钥与成本）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "snapshot",
+              "write_note"
+            ]
+          },
+          "sourceAgent": {
+            "type": "string",
+            "enum": [
+              "antigravity",
+              "codex",
+              "claude_code",
+              "cursor",
+              "cosmic_bots",
+              "cosmicflow"
+            ]
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "global",
+              "workspace",
+              "project",
+              "session"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_assistant_permissions",
+      "domain": "bridge",
+      "description": "查询或更新双向 AI 助手互通桥的权限策略（workspace_read / project_write / studio_render / browser_draft / memory_write / external_send / destructive_confirm）与 R5 暂存发送锁状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "get",
+              "update"
+            ]
+          },
+          "sourceAgent": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "object"
+          },
+          "dryRunOnly": {
+            "type": "boolean"
+          },
+          "blockExternalSends": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_project_control",
+      "domain": "bridge",
+      "description": "通过双向桥统一创建、更新、查询项目，或将平台账号关联/解除关联到项目。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "get",
+              "create",
+              "update",
+              "link_account",
+              "unlink_account",
+              "delete"
+            ]
+          },
+          "sourceAgent": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sector": {
+            "type": "string"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "overview": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "coreService": {
+            "type": "string"
+          },
+          "advantages": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "string"
+          },
+          "knowledge": {
+            "type": "string"
+          },
+          "complianceNote": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skuRows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "accountId": {
+            "type": "string"
+          },
+          "query": {
+            "type": "string"
+          },
+          "confirm": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_bridge_events",
+      "domain": "bridge",
+      "description": "轮询、发布或确认双向助手互通桥事件队列，并获取 Antigravity / Codex / Claude Code 的本地注册模板与检测状态。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "poll",
+              "publish",
+              "ack",
+              "clients"
+            ]
+          },
+          "sourceAgent": {
+            "type": "string"
+          },
+          "targetAgent": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "inbound",
+              "outbound",
+              "bidirectional"
+            ]
+          },
+          "sinceId": {
+            "type": "string"
+          },
+          "unackedBy": {
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "eventIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "type": {
+            "type": "string"
+          },
+          "projectId": {
+            "type": "string"
+          },
+          "chatId": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_list_plugins",
+      "domain": "bridge",
+      "description": "列出 CosmicFlow 全插件注册表与实时健康状态（双向 AI 助手桥、钉钉 ACP、企业微信 MCP、对外 AI 客服 API、Blender 渲染桥、内置手机微信舱）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_list_studio_templates",
+      "domain": "studio",
+      "description": "列出 CosmicFlow 创作工坊全部视频、图文与电商模板，支持按模式、画幅、分类、可串联（mixable）与关键词筛选。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "all",
+              "social_video",
+              "image_text",
+              "ecommerce_product"
+            ]
+          },
+          "categoryId": {
+            "type": "string"
+          },
+          "aspect": {
+            "type": "string",
+            "enum": [
+              "portrait",
+              "landscape",
+              "square"
+            ]
+          },
+          "mixableOnly": {
+            "type": "boolean"
+          },
+          "query": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_browser_deck_status",
+      "domain": "browser",
+      "description": "查询 CosmicFlow v5.0 原生 WebContentsView 秒开浏览器底座状态（预热就绪、活跃视图数、最近打开耗时与休眠策略）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "cosmicflow_inspect_media_frames",
+      "domain": "studio",
+      "description": "抽帧并执行 FFmpeg 技术质检 + 多模态视觉审片打分（检测黑场、停帧、排版重叠、音轨异常），不合格自动返回返工指令。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filePath": {
+            "type": "string",
+            "description": "本地图片或视频文件绝对路径"
+          },
+          "goal": {
+            "type": "string",
+            "description": "预期画面与设计目标描述"
+          },
+          "maxFrames": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          }
+        },
+        "required": [
+          "filePath"
+        ]
+      }
+    },
+    {
+      "name": "cosmicflow_produce_dynamic_courseware",
+      "domain": "studio",
+      "description": "CosmicFlow v5.0 动态数字人精品课件引擎：支持无限页 PPTX（最高 200 页）或讲稿一键生成 1080p 动态文字排版 + 自动动画图解（分子轨道/临床柱图/递进流程/概念卡片）+ 右下角圆形讲师出镜画中画。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "pptxPaths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scriptText": {
+            "type": "string"
+          },
+          "themeId": {
+            "type": "string",
+            "enum": [
+              "medical_emerald",
+              "academic_navy",
+              "warm_editorial",
+              "tech_obsidian"
+            ]
+          },
+          "orientation": {
+            "type": "string",
+            "enum": [
+              "landscape",
+              "portrait"
+            ]
+          },
+          "presenterVideoPath": {
+            "type": "string"
+          },
+          "presenterImagePath": {
+            "type": "string"
+          },
+          "audioPath": {
+            "type": "string"
+          },
+          "targetDurationSec": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "name": "cosmicflow_viral_remix_video",
+      "domain": "studio",
+      "description": "CosmicFlow v5.0 爆款一键二创防重矩阵引擎：解析参考爆款结构并批量生成 1-10 条 6 层防重变体（几何微调/6 套色彩 LUT/变速重构/圆形讲师换脸画中画/B-Roll 混剪/透明 Hook+CTA 横幅与去元数据唯一 SHA-256）。",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sourceVideoPath": {
+            "type": "string",
+            "description": "参考爆款视频绝对路径"
+          },
+          "title": {
+            "type": "string"
+          },
+          "variantCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          },
+          "presenterVideoPath": {
+            "type": "string"
+          },
+          "presenterImagePath": {
+            "type": "string"
+          },
+          "voiceoverPath": {
+            "type": "string"
+          },
+          "bgmPath": {
+            "type": "string"
+          },
+          "hookText": {
+            "type": "string"
+          },
+          "ctaText": {
+            "type": "string"
+          },
+          "allowMirror": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sourceVideoPath"
+        ]
       }
     }
   ]

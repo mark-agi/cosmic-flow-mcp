@@ -1,9 +1,12 @@
-# CosmicFlow MCP Server & Agent Skill Plugin (`cosmic-flow-mcp`)
+# CosmicFlow MCP Server & Agent Skill Plugin (`cosmic-flow-mcp` v3.0 · for CosmicFlow v5.0)
 
-> **115 Production MCP Tools + Multi-Agent Skill Pack for [CosmicFlow](https://cosmicagi.cn/software)**  
-> Works out-of-the-box with **Antigravity**, **Claude Code**, **Codex**, **Cursor**, and **CosmicBots**.
+> **126 Production MCP Tools + Skill Pack for [CosmicFlow v5.0](https://cosmicagi.cn/software)**  
+> **Ecosystem-Locked Security Default**: Built natively for **CosmicFlow Internal Full-Power Computer Agent** & **CosmicBots** (external third-party agents like Codex / Claude Code / Cursor / Antigravity are blocked with HTTP `403 EXTERNAL_AGENT_BLOCKED` by default unless explicitly opted in inside CosmicFlow).
 
-**让任意 AI Agent（Antigravity / Claude Code / Codex / Cursor / CosmicBots）无需盲点 Computer Use，一键安装、自动检测/启动 CosmicFlow，直接通过 115 项结构化 MCP 接口掌控 44 个海内外电商与自媒体平台、AI 客服与对外客服 API、创作工坊、Blender 无头渲染桥、静态代理池与手机微信虚拟机。**
+**CosmicFlow v5.0 核心升级：**
+- **P0 秒开原生浏览器底座 (`WebContentsView`)**：彻底替换慢重多层 `<webview>` 叠加与冗余代理竞态，启动静默预热、单可见视图渲染、后台自动降频与 2 分钟空闲休眠，点击秒进。
+- **P1 全能内置电脑 Agent + 生态白名单安全锁**：内置媲美 Codex / Claude Code / CosmicBots 的全能自主 Agent（本地 Shell / 文件读写 / OS 操控 / 子 Agent 协作 / 强模型锁定 / 强制多模态抽帧审片返工闭环），同时 MCP 服务默认仅对 Cosmic 生态（内置 Agent + CosmicBots）开放，不再默认自动注入第三方 Agent 配置。
+- **P2 创作工坊双引擎升级**：新增 **动态数字人精品课件引擎**（解除 16 页上限至 200 页 PPTX/讲稿，自动配动效图解 + 圆形讲师画中画，1080p 低算力稳出长课）与 **一键爆款二创防重矩阵引擎**（单次 1–10 条 6 层防重变体 + 换讲师画中画 + 透明 Hook/CTA 焦点横幅 + 全唯一 SHA-256）。
 
 ---
 
@@ -32,15 +35,11 @@ npx github:mark-agi/cosmic-flow-mcp
 ```
 
 What the installer automatically does:
-1. Checks whether the **CosmicFlow** desktop app is installed (if missing, guides/opens official download at [https://cosmicagi.cn/software](https://cosmicagi.cn/software)).
+1. Checks whether the **CosmicFlow v5.0** desktop app is installed (if missing, guides/opens official download at [https://cosmicagi.cn/software](https://cosmicagi.cn/software)).
 2. Launches CosmicFlow if installed and waits for its local MCP server (`http://127.0.0.1:19527/mcp`) to become healthy.
-3. Registers `cosmicflow` MCP server into every detected AI Agent client:
-   - **Antigravity** (`~/.gemini/antigravity/mcp_config.json`)
-   - **Claude Code** (`~/.claude.json`)
-   - **Codex** (`~/.codex/config.toml`)
-   - **Cursor** (`~/.cursor/mcp.json`)
-   - **CosmicBots** (`~/.cosmic-bots/config.json`)
-4. Installs all 4 bundled **Agent Skills** (`~/.agents/skills/` & `~/.claude/skills/`).
+3. Registers `cosmicflow` MCP server into **CosmicBots** (`~/.cosmic-bots/config.json`) with `X-CosmicFlow-Client: cosmic_bots` by default.
+   - External third-party agents (**Codex** / **Claude Code** / **Antigravity** / **Cursor**) are **not** auto-injected by default. Developers who explicitly want third-party access must pass `--allow-external` (or `--client=<id>`) AND enable **「开发者放行外部」** inside **CosmicFlow → AI 大脑 → MCP 安全策略**.
+4. Installs the bundled **Agent Skills** (`~/.agents/skills/`).
 
 ---
 
@@ -99,7 +98,7 @@ Environment variable overrides for the stdio bridge:
 
 ---
 
-## 115 MCP Tools Across 10 Domains · 全域 115 项工具矩阵
+## 126 MCP Tools Across 11 Domains · 全域 126 项工具矩阵
 
 | # | Domain · 功能域 | Count | Highlight Capabilities |
 |---|---|---:|---|
@@ -108,8 +107,8 @@ Environment variable overrides for the stdio bridge:
 | 2 | **Projects & Local RAG KB** | 16 | Projects, SKU tables, PDF/DOCX/MD/text ingestion, Golden QA CRUD, AI QA extraction, hybrid search |
 | 3 | **AI Customer Service & External CS API** | 14 | Reply style & group persona routing, humanization & anti-ban rules, escalation check, off-platform sanitizer, **External Website AI CS HTTP API** (`/api/public/cs/chat` & OpenAI-compatible `/v1/chat/completions`) |
 | 4 | **Multi-Platform Publishing & Review** | 12 | Deterministic MultiPost content projection, AI copywriting, draft pre-fill, reviewed batch upload, receipt verification |
-| 5 | **Creative Studio & Blender Bridge** | 18 | Video templates, voice/speech synthesis, project editing, unified tagged gallery, **Real Headless Blender / `bpy` Render Bridge** (`blender -b` & `bpy 4.5` Cycles) |
-| 6 | **Browser Isolation & Fingerprints** | 11 | Isolated platform webviews, DOM inspect, human-cadence click/type/upload/scroll/select, virtual PC hardware fingerprints, session checks |
+| 5 | **Creative Studio, Dynamic Courseware & Viral Remix** | 22 | Video/poster templates, **Dynamic Digital-Human Courseware** (`cosmicflow_produce_dynamic_courseware`), **Viral Remix Anti-Dedup Matrix** (`cosmicflow_viral_remix_video`), **Multimodal Frame Vision QA** (`cosmicflow_inspect_media_frames`), **Real Headless Blender / `bpy` Render Bridge** |
+| 6 | **Instant Native Browser Deck & Fingerprints** | 12 | Native Electron `WebContentsView` deck telemetry (`cosmicflow_browser_deck_status`), isolated views, DOM inspect, human-cadence click/type/upload/scroll/select, virtual PC hardware fingerprints |
 | 7 | **ISP Proxy Pool & Anti-Ban Shield** | 8 | Static HTTP/SOCKS5 ISP pool import, 1-group-1-IP lock, live exit IP & drift probe, anti-ban rate-limit stats & breaker reset |
 | 8 | **Phone WeChat VM, Schedules & IM** | 7 | Built-in headless Android Phone Pod, WeChat chat scan (excluding official system accounts), tap/swipe/type, cron schedules, DingTalk & WeCom plugins |
 | 9 | **Traffic Radar, Analytics & Web** | 7 | Comment traffic radar leads & natural drafting, workspace analytics summary, live web search & page fetch |

@@ -1,9 +1,9 @@
 /**
- * CosmicFlow Universal MCP Stdio Bridge (v1.0.0)
+ * CosmicFlow Ecosystem MCP Stdio Bridge (v3.0.0 — for CosmicFlow v5.0)
  *
- * Bridges any MCP-compatible AI Agent (Antigravity, Claude Code, Codex, Cursor, CosmicBots)
- * to CosmicFlow's 113+ live local MCP tools over Streamable HTTP, PLUS built-in bootstrap tools
- * so agents can detect, launch, or guide installation of CosmicFlow from https://cosmicagi.cn/software.
+ * Bridges CosmicBots (default ecosystem-whitelisted client) — and explicitly authorized developer
+ * MCP clients — to CosmicFlow v5.0's 124+ live local MCP tools over Streamable HTTP, PLUS
+ * built-in bootstrap tools to detect, launch, or guide installation from https://cosmicagi.cn/software.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import {
   COSMICFLOW_DOWNLOAD_URL,
   checkHealth,
+  detectClientRegistrations,
   discoverMcpConnection,
   findInstalledCosmicFlowApp,
   launchCosmicFlowApp,
@@ -66,11 +67,13 @@ export async function callUpstreamRpc(method, params = {}, conn = discoverMcpCon
       'CosmicFlow MCP token not found. Make sure CosmicFlow is installed and running (https://cosmicagi.cn/software), or set COSMICFLOW_MCP_TOKEN.'
     );
   }
+  const clientId = process.env.COSMICFLOW_MCP_CLIENT || 'cosmic_bots';
   const res = await fetch(conn.url, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${conn.token}`,
+      'X-CosmicFlow-Client': clientId,
     },
     body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), method, params }),
     signal: AbortSignal.timeout(120000),
@@ -81,6 +84,12 @@ export async function callUpstreamRpc(method, params = {}, conn = discoverMcpCon
     json = JSON.parse(text);
   } catch {}
   if (!res.ok) {
+    if (res.status === 403 && json?.error === 'EXTERNAL_AGENT_BLOCKED') {
+      throw new Error(
+        `CosmicFlow v5.0 blocked external MCP client "${json.clientId || clientId}" (ecosystem-only whitelist active). ` +
+        `Only CosmicFlow Internal Agent & CosmicBots are allowed by default. To opt-in manually, open CosmicFlow -> AI 大脑 -> MCP 安全策略 -> 开发者放行外部.`
+      );
+    }
     const msg = json?.error?.message || json?.error || text.slice(0, 240) || `HTTP ${res.status}`;
     throw new Error(`CosmicFlow MCP upstream error (${res.status}): ${msg}`);
   }
@@ -106,6 +115,8 @@ export async function handleBootstrapTool(name, args = {}) {
       tokenSource: conn.source,
       liveToolCount: health.tools || 0,
       catalogToolCount: STATIC_CATALOG_TOOLS.length,
+      twoWayBridgeSupported: true,
+      clientRegistrations: detectClientRegistrations(),
       downloadUrl: COSMICFLOW_DOWNLOAD_URL,
       nextAction: !appPath
         ? `CosmicFlow is not installed. Download and install from ${COSMICFLOW_DOWNLOAD_URL}`
@@ -113,7 +124,7 @@ export async function handleBootstrapTool(name, args = {}) {
           ? 'CosmicFlow is installed but not running. Call cosmicflow_install_cosmicflow to launch it.'
           : !conn.token
             ? 'CosmicFlow is running, but local token was not auto-discovered. Open CosmicFlow -> AI 大脑 -> MCP 联动 and click 「一键同步本地 Agent」.'
-            : 'Connected and ready.',
+            : 'Connected and ready (two-way decoding bridge active).',
     };
   }
 
@@ -187,7 +198,7 @@ export async function processJsonRpcMessage(msg) {
         capabilities: { tools: {} },
         serverInfo: {
           name: 'cosmic-flow-mcp',
-          version: '1.0.0',
+          version: '3.0.0',
         },
       },
     };

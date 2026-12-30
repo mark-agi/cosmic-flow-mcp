@@ -36,8 +36,50 @@ const skipApp = argv.includes('--skip-app');
 const noOpen = argv.includes('--no-open');
 const skillsOnly = argv.includes('--skills-only');
 const mcpOnly = argv.includes('--mcp-only');
+const printTemplates = argv.includes('--print-templates');
+const allowExternal = argv.includes('--allow-external');
+const explicitClientArg = argv.find((a) => a.startsWith('--client='));
+// CosmicFlow v5.0 defaults strictly to Cosmic ecosystem (CosmicBots only).
+// External third-party agents (Codex/Claude Code/Antigravity/Cursor) are only touched when explicitly opted in via --allow-external or --client=<id>.
+const clientFilter = explicitClientArg
+  ? explicitClientArg.split('=')[1]
+  : (allowExternal ? 'all' : 'cosmic_bots');
 const modeArg = (argv.find((a) => a.startsWith('--mode=')) || '--mode=stdio').split('=')[1];
 const homeDir = os.homedir();
+
+function buildRegistrationTemplates(conn) {
+  const endpoint = conn?.url || 'http://127.0.0.1:19527/mcp';
+  const tokenPlaceholder = conn?.token ? `Bearer ${conn.token}` : 'Bearer <COSMICFLOW_MCP_TOKEN>';
+  return {
+    antigravity: {
+      configPath: '~/.gemini/antigravity/mcp_config.json',
+      stdio: { mcpServers: { cosmicflow: { command: 'node', args: [stdioBinPath] } } },
+      http: { mcpServers: { cosmicflow: { serverUrl: endpoint, headers: { Authorization: tokenPlaceholder } } } },
+    },
+    codex: {
+      configPath: '~/.codex/config.toml',
+      stdio: [
+        '# BEGIN COSMICFLOW MCP',
+        '[mcp_servers.cosmicflow]',
+        'command = "node"',
+        `args = [${JSON.stringify(stdioBinPath)}]`,
+        '# END COSMICFLOW MCP',
+      ].join('\n'),
+      http: [
+        '# BEGIN COSMICFLOW MCP',
+        '[mcp_servers.cosmicflow]',
+        `url = "${endpoint}"`,
+        `http_headers = { Authorization = "${tokenPlaceholder}" }`,
+        '# END COSMICFLOW MCP',
+      ].join('\n'),
+    },
+    claude_code: {
+      configPath: '~/.claude.json',
+      stdio: { mcpServers: { cosmicflow: { type: 'stdio', command: 'node', args: [stdioBinPath] } } },
+      http: { mcpServers: { cosmicflow: { type: 'http', url: endpoint, headers: { Authorization: tokenPlaceholder } } } },
+    },
+  };
+}
 
 function log(msg) {
   console.log(`[cosmic-flow-setup] ${msg}`);
@@ -91,10 +133,11 @@ function registerMcpClients(conn) {
   const useHttp = modeArg === 'http' && Boolean(conn.token);
   const stdioEntry = { command: 'node', args: [stdioBinPath] };
   const synced = [];
+  const wants = (id) => clientFilter === 'all' || clientFilter === id;
 
   // 1. Antigravity (~/.gemini/antigravity/mcp_config.json)
   const agyDir = path.join(homeDir, '.gemini', 'antigravity');
-  if (fs.existsSync(agyDir)) {
+  if (wants('antigravity') && fs.existsSync(agyDir)) {
     const f = path.join(agyDir, 'mcp_config.json');
     const data = readJsonSafe(f);
     data.mcpServers = {
@@ -109,7 +152,7 @@ function registerMcpClients(conn) {
 
   // 2. Claude Code (~/.claude.json)
   const claudeFile = path.join(homeDir, '.claude.json');
-  if (fs.existsSync(claudeFile) || fs.existsSync(path.join(homeDir, '.claude'))) {
+  if (wants('claude_code') && (fs.existsSync(claudeFile) || fs.existsSync(path.join(homeDir, '.claude')))) {
     const data = readJsonSafe(claudeFile);
     data.mcpServers = {
       ...(data.mcpServers || {}),
@@ -124,7 +167,7 @@ function registerMcpClients(conn) {
   // 3. Codex (~/.codex/config.toml)
   const codexDir = path.join(homeDir, '.codex');
   const codexFile = path.join(codexDir, 'config.toml');
-  if (fs.existsSync(codexDir)) {
+  if (wants('codex') && fs.existsSync(codexDir)) {
     let toml = fs.existsSync(codexFile) ? fs.readFileSync(codexFile, 'utf8') : '';
     const block = useHttp
       ? [
@@ -156,7 +199,7 @@ function registerMcpClients(conn) {
 
   // 4. Cursor (~/.cursor/mcp.json)
   const cursorDir = path.join(homeDir, '.cursor');
-  if (fs.existsSync(cursorDir)) {
+  if (wants('cursor') && fs.existsSync(cursorDir)) {
     const f = path.join(cursorDir, 'mcp.json');
     const data = readJsonSafe(f);
     data.mcpServers = {
@@ -169,16 +212,24 @@ function registerMcpClients(conn) {
     synced.push(`Cursor (${f})`);
   }
 
-  // 5. CosmicBots (~/.cosmic-bots/config.json)
+  // 5. CosmicBots (~/.cosmic-bots/config.json) — Default Cosmic Ecosystem Client
   const botsDir = path.join(homeDir, '.cosmic-bots');
-  if (fs.existsSync(botsDir)) {
+  if (wants('cosmic_bots') && fs.existsSync(botsDir)) {
     const f = path.join(botsDir, 'config.json');
     const data = readJsonSafe(f);
     data.mcpServers = {
       ...(data.mcpServers || {}),
       cosmicflow: useHttp
-        ? { type: 'http', url: conn.url, headers: { Authorization: `Bearer ${conn.token}` }, enabled: true }
-        : { type: 'stdio', ...stdioEntry, enabled: true },
+        ? {
+            type: 'http',
+            url: conn.url,
+            headers: {
+              Authorization: `Bearer ${conn.token}`,
+              'X-CosmicFlow-Client': 'cosmic_bots',
+            },
+            enabled: true,
+          }
+        : { type: 'stdio', ...stdioEntry, env: { COSMICFLOW_MCP_CLIENT: 'cosmic_bots' }, enabled: true },
     };
     writeJsonSafe(f, data);
     synced.push(`CosmicBots (${f})`);
@@ -193,6 +244,11 @@ function registerMcpClients(conn) {
 }
 
 async function main() {
+  if (printTemplates) {
+    const conn = discoverMcpConnection();
+    console.log(JSON.stringify(buildRegistrationTemplates({ url: conn.url, token: '' }), null, 2));
+    return;
+  }
   log(`CosmicFlow MCP & Skill Plugin Setup (mode=${modeArg}${dryRun ? ', dry-run' : ''})`);
 
   if (!skipApp) {
@@ -230,7 +286,7 @@ async function main() {
   if (!skillsOnly) registerMcpClients(conn);
   if (!mcpOnly) installSkills();
 
-  log('Done! Restart or reload your AI Agent (Antigravity / Claude Code / Codex / Cursor / CosmicBots) to use all 115 CosmicFlow MCP tools.');
+  log('Done! Restart or reload your AI Agent (Antigravity / Claude Code / Codex / Cursor / CosmicBots) to use all CosmicFlow MCP tools.');
 }
 
 main().catch((err) => {
